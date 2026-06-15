@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分布式视频转码服务</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 分布式视频转码服务</h1>
+            <p class="subtitle">多分辨率转码 · S3 存储 · 帧级进度 · 分布式 Worker</p>
+        </header>
+
+        <section class="upload-section">
+            <h2>上传视频</h2>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <p>拖拽视频文件到这里，或点击选择</p>
+                <input type="file" id="fileInput" accept="video/*" style="display: none;">
+            </div>
+            <div class="upload-options">
+                <label>
+                    目标编码:
+                    <select id="codecSelect">
+                        <option value="h264">H.264 (兼容好)</option>
+                        <option value="h265">H.265 (高压缩)</option>
+                    </select>
+                </label>
+                <label>
+                    转码档位:
+                    <div class="resolution-checkboxes">
+                        <label class="checkbox-label"><input type="checkbox" value="480p" class="res-checkbox" checked> 480p</label>
+                        <label class="checkbox-label"><input type="checkbox" value="720p" class="res-checkbox" checked> 720p</label>
+                        <label class="checkbox-label"><input type="checkbox" value="1080p" class="res-checkbox" checked> 1080p</label>
+                        <label class="checkbox-label"><input type="checkbox" value="1440p" class="res-checkbox"> 1440p</label>
+                        <label class="checkbox-label"><input type="checkbox" value="2160p" class="res-checkbox"> 2160p</label>
+                        <label class="checkbox-label"><input type="checkbox" value="original" class="res-checkbox"> 原画质</label>
+                    </div>
+                </label>
+                <label>
+                    用户ID:
+                    <input type="text" id="userIdInput" placeholder="可选，用于查看历史记录">
+                </label>
+                <button id="uploadBtn" class="btn-primary" disabled>开始转码</button>
+            </div>
+            <div class="upload-progress" id="uploadProgress" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="uploadProgressFill"></div>
+                </div>
+                <span id="uploadProgressText">上传中... 0%</span>
+            </div>
+        </section>
+
+        <section class="tasks-section">
+            <div class="section-header">
+                <h2>任务列表</h2>
+                <div class="header-actions">
+                    <input type="text" id="filterUserId" placeholder="按用户ID过滤">
+                    <select id="filterStatus">
+                        <option value="">全部状态</option>
+                        <option value="queued">队列中</option>
+                        <option value="processing">处理中</option>
+                        <option value="uploading">上传S3</option>
+                        <option value="paused">已暂停</option>
+                        <option value="completed">已完成</option>
+                        <option value="failed">已失败</option>
+                        <option value="cancelled">已取消</option>
+                    </select>
+                    <button id="exportCsvBtn" class="btn-secondary">📥 导出CSV</button>
+                    <button id="refreshBtn" class="btn-secondary">🔄 刷新</button>
+                </div>
+            </div>
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <span class="stat-label">队列中</span>
+                    <span class="stat-value" id="queuedCount">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">处理中</span>
+                    <span class="stat-value" id="processingCount">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">已完成</span>
+                    <span class="stat-value" id="completedCount">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">已失败</span>
+                    <span class="stat-value" id="failedCount">0</span>
+                </div>
+            </div>
+            <div class="tasks-list" id="tasksList">
+                <div class="empty-state">
+                    <p>暂无任务，上传一个视频开始吧！</p>
+                </div>
+            </div>
+        </section>
+
+        <div id="connectionStatus" class="connection-status disconnected">
+            <span class="status-dot"></span>
+            <span id="connectionText">未连接</span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
